@@ -99,3 +99,9 @@ export function parseDocument(raw: unknown, availableImageIds: ReadonlySet<strin
   }
   return { backgroundColor, elements };
 }
+
+/** How many stored elements were left out when the document was parsed (bad data or a missing image). */
+export function droppedElementCount(raw: unknown, parsed: ThumbnailDocument): number {
+  const stored = isObject(raw) && Array.isArray(raw.elements) ? raw.elements.length : 0;
+  return Math.max(0, stored - parsed.elements.length);
+}

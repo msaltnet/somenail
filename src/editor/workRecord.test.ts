@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FONT, FONTS } from "./fonts";
 import type { ImageElement, TextElement, ThumbnailDocument } from "./model";
-import { imageAssetIds, parseDocument, shouldSave } from "./workRecord";
+import { droppedElementCount, imageAssetIds, parseDocument, shouldSave } from "./workRecord";
 
 const text = (over: Partial<TextElement> = {}): TextElement => ({
   id: "t1", type: "text", text: "제목", x: 90, y: 122, width: 830, fontSize: 88,
@@ -88,5 +88,17 @@ describe("parseDocument", () => {
   it("normalizes rotation", () => {
     const parsed = parseDocument(doc(image({ rotation: 270 })), ids("a1"));
     expect(parsed?.elements[0]).toMatchObject({ rotation: -90 });
+  });
+});
+
+describe("droppedElementCount", () => {
+  it("counts the stored elements that did not survive parsing", () => {
+    const raw = doc(text({ id: "ok" }), text({ id: "bad", x: Number.NaN }), image({ assetId: "gone" }));
+    const parsed = parseDocument(raw, ids())!;
+    expect(droppedElementCount(raw, parsed)).toBe(2);
+  });
+  it("is zero for an intact document", () => {
+    const raw = doc(text());
+    expect(droppedElementCount(raw, parseDocument(raw, ids())!)).toBe(0);
   });
 });
