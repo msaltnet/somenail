@@ -135,7 +135,8 @@
   .panel--selected { order: 1; }
   .panel--background { order: 2; }
   .panel--add { order: 3; }
-  .sidebar-note { order: 4; margin-top: 0; }
+  .panel--works { order: 4; }
+  .sidebar-note { order: 5; margin-top: 0; }
   .panel--selected { border-top: 0; padding-top: 0; }
   .sidebar:has(.panel--selected) .panel--background { border-top: 1px solid var(--color-border); padding-top: var(--space-5); }
   .workspace-content { padding: var(--space-4) var(--space-4) var(--space-5); gap: var(--space-3); }
