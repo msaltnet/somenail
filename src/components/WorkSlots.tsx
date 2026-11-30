@@ -50,7 +50,7 @@ export function WorkSlots({ slots, currentId, onNew, onOpen, onRemove }: Props) 
                   aria-label={`샘플 열기: ${slot.sample.name}`}
                   onClick={() => onOpen(slot)}
                 >
-                  <SamplePreview document={slot.sample.document} />
+                  <SamplePreview document={slot.sample.document} images={slot.sample.images} />
                   <span className="slot__tag">샘플</span>
                 </button>
               </li>

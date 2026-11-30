@@ -16,6 +16,7 @@ const PREVIEW_PIXEL_RATIO = 0.25;
 const MESSAGE = {
   unavailable: "이 브라우저에서는 작업을 저장할 수 없어요. 새로고침하면 작업이 사라집니다.",
   openFailed: "이 작업을 열 수 없어요.",
+  sampleImage: "샘플 이미지를 불러오지 못했어요.",
   partlyOpened: "일부 레이어를 불러오지 못했어요. 이어서 편집하면 빠진 상태로 저장돼요.",
 } as const;
 
@@ -152,7 +153,23 @@ export function useWorks(args: Args): Works {
     (slot: Slot) =>
       exclusive(async () => {
         await session?.flush();
-        if (slot.kind === "sample") return swap(instantiateSample(slot.sample), null, new Map());
+        if (slot.kind === "sample") {
+          const { document: sample, imageSources } = instantiateSample(slot.sample);
+          const assets = new Map<string, ImageAsset>();
+          try {
+            for (const [assetId, source] of imageSources) {
+              const response = await fetch(source);
+              if (!response.ok) throw new Error(String(response.status));
+              assets.set(assetId, await loadImageBlob(await response.blob(), assetId));
+            }
+          } catch {
+            for (const asset of assets.values()) releaseImage(asset);
+            return argsRef.current.onNotice(MESSAGE.sampleImage);
+          }
+          // Edits made while the pictures were loading belong to the work being left: save them there first.
+          await session?.flush();
+          return swap(sample, null, assets);
+        }
         const found = await store?.get(slot.id).catch(() => undefined);
         if (!found) return argsRef.current.onNotice(MESSAGE.openFailed);
         const assets = new Map<string, ImageAsset>();
