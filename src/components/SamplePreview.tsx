@@ -1,13 +1,28 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH, type ThumbnailDocument } from "../editor/model";
 import { drawsBold, previewFontFamily } from "../editor/fonts";
 
-/** A light, approximate drawing of a text-only document, used for sample slots (saved works use a stored image). */
-export function SamplePreview({ document }: { document: ThumbnailDocument }) {
+/** A light, approximate drawing of a sample (no outlines), used for sample slots; saved works use a stored image. */
+export function SamplePreview({ document, images }: { document: ThumbnailDocument; images?: Readonly<Record<string, string>> }) {
   return (
     <svg className="slot__art" viewBox={`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`} aria-hidden="true" focusable="false">
       <rect width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill={document.backgroundColor} />
       {document.elements.map((element) => {
-        if (element.type !== "text") return null;
+        if (element.type === "image") {
+          const href = images?.[element.assetId];
+          if (!href) return null;
+          return (
+            <image
+              key={element.id}
+              href={href}
+              x={element.x}
+              y={element.y}
+              width={element.width}
+              height={element.height}
+              preserveAspectRatio="none"
+              transform={`rotate(${element.rotation} ${element.x + element.width / 2} ${element.y + element.height / 2})`}
+            />
+          );
+        }
         const anchorX =
           element.align === "center" ? element.x + element.width / 2
           : element.align === "right" ? element.x + element.width
