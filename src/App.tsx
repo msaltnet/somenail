@@ -20,10 +20,13 @@ import { Button, IconButton } from "./ui/Button";
 import { ColorField } from "./ui/ColorField";
 import { Field, SegmentedControl, type SegmentedOption } from "./ui/Field";
 import { Select, type SelectOption } from "./ui/Select";
-import { DEFAULT_FONT, FONTS, FONT_CATEGORY_LABELS, drawsBold, ensureFontLoaded, findFont, previewFontFamily } from "./editor/fonts";
+import { DEFAULT_FONT, FONTS, FONT_CATEGORY_LABELS, drawsBold, findFont, previewFontFamily } from "./editor/fonts";
 import { NumberField } from "./ui/NumberField";
 import { Icon } from "./ui/Icon";
 import { loadSettings, saveSettings } from "./editor/settings";
+import { renderStageBlob } from "./editor/renderStage";
+import { useWorks } from "./editor/useWorks";
+import { WorkSlots } from "./components/WorkSlots";
 
 const FONT_OPTIONS: ReadonlyArray<SelectOption<string>> = FONTS.map((font) => ({
   value: font.value,
@@ -92,6 +95,16 @@ export default function App() {
   const stageRef = useRef<Konva.Stage>(null);
   const selectionLayerRef = useRef<Konva.Layer>(null);
   const assetStoreRef = useRef(new Map<string, ImageAsset>());
+
+  const works = useWorks({
+    documentValue,
+    setDocumentValue,
+    assetStoreRef,
+    stageRef,
+    selectionLayerRef,
+    resetSelection: () => setSelectedId(null),
+    onNotice: setNotice,
+  });
 
   const selectedIndex = documentValue.elements.findIndex((element) => element.id === selectedId);
   const selected = selectedIndex >= 0 ? documentValue.elements[selectedIndex] : null;
@@ -257,18 +270,10 @@ export default function App() {
     try {
       const stage = stageRef.current;
       if (!stage) throw new Error("편집 캔버스를 찾지 못했어요. 페이지를 새로고침해 주세요.");
-      await Promise.all(
-        documentValue.elements.map((element) =>
-          element.type === "text"
-            ? ensureFontLoaded(element.fontFamily, drawsBold(element.fontFamily, element.bold), element.text)
-            : null,
-        ),
-      );
-      await document.fonts.ready;
-      // Selection handles live on their own layer, outside exported content.
-      selectionLayerRef.current?.hide();
-      stage.draw();
-      const blob = await stage.toBlob({ mimeType: "image/png", pixelRatio: 1 });
+      const blob = await renderStageBlob(stage, selectionLayerRef.current, documentValue.elements, {
+        mimeType: "image/png",
+        pixelRatio: 1,
+      });
       if (!blob || blob.type !== "image/png") {
         throw new Error("PNG를 만들지 못했어요. 다시 시도해 주세요.");
       }
@@ -284,8 +289,6 @@ export default function App() {
     } catch (error) {
       setNotice(getErrorMessage(error));
     } finally {
-      selectionLayerRef.current?.show();
-      stageRef.current?.draw();
       setBusy(false);
       setStatus(saved ? "PNG 다운로드를 시작했어요." : "");
     }
@@ -505,9 +508,21 @@ export default function App() {
             </section>
           )}
 
+          <WorkSlots
+            slots={works.slots}
+            currentId={works.currentId}
+            onNew={() => void works.startNew()}
+            onOpen={(slot) => void works.openSlot(slot)}
+            onRemove={(id) => void works.removeWork(id)}
+          />
+
           <p className="sidebar-note">
             <Icon name="lock" />
-            <span>이미지는 이 브라우저 안에서만 처리돼요. 새로고침하면 작업이 사라집니다.</span>
+            <span>
+              {works.saveAvailable
+                ? "새로고침해도 유지돼요. 다만 이 브라우저에서만 보관됩니다."
+                : "이 브라우저에서는 작업이 저장되지 않아요. 새로고침하면 사라집니다."}
+            </span>
           </p>
         </aside>
 

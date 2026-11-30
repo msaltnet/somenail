@@ -135,8 +135,36 @@
   .panel--selected { order: 1; }
   .panel--background { order: 2; }
   .panel--add { order: 3; }
-  .sidebar-note { order: 4; margin-top: 0; }
+  .panel--works { order: 4; }
+  .sidebar-note { order: 5; margin-top: 0; }
   .panel--selected { border-top: 0; padding-top: 0; }
   .sidebar:has(.panel--selected) .panel--background { border-top: 1px solid var(--color-border); padding-top: var(--space-5); }
   .workspace-content { padding: var(--space-4) var(--space-4) var(--space-5); gap: var(--space-3); }
+}
+
+/* ---------- Saved works and samples */
+.slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.slot { position: relative; min-width: 0; }
+.slot__open {
+  display: block; position: relative; width: 100%; padding: 0; overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-control-border); border-radius: var(--radius-control);
+  background: var(--color-surface-subtle); cursor: pointer;
+}
+.slot__open:hover { border-color: var(--color-text-muted); }
+.slot__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.slot.is-current .slot__open { outline: 2px solid var(--color-action); outline-offset: 2px; }
+.slot__art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slot__art--empty { background: var(--color-surface-pressed); }
+.slot__tag {
+  position: absolute; left: var(--space-1); bottom: var(--space-1);
+  padding: 0 var(--space-1); border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-text);
+  font-size: var(--text-xs); line-height: var(--leading-xs);
+}
+.slot__remove { position: absolute; top: 2px; right: 2px; background: var(--color-surface); box-shadow: var(--shadow-control); }
+.slot__confirm {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center; gap: var(--space-1);
+  background: var(--color-surface); border: 1px solid var(--color-control-border); border-radius: var(--radius-control);
 }
