@@ -21,7 +21,7 @@ const text = (id: string): TextElement => ({
   id, type: "text", text: id, x: 0, y: 0, width: 100, fontSize: 40, bold: true,
   color: "#FFFFFF", align: "left", fontFamily: "'Noto Sans KR', sans-serif",
 });
-const docWith = (...ids: string[]): ThumbnailDocument => ({ backgroundColor: "#111827", elements: ids.map(text) });
+const docWith = (...ids: string[]): ThumbnailDocument => ({ backgroundColor: "#111827", canvasRatio: "16:9", elements: ids.map(text) });
 const blankDoc = () => docWith();
 
 async function setup(options: { hidden?: boolean; initial?: ThumbnailDocument } = {}) {

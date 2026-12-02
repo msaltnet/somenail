@@ -5,7 +5,7 @@ import {
 } from "react-konva";
 import type Konva from "konva";
 import {
-  CANVAS_HEIGHT, CANVAS_WIDTH, normalizeRotation,
+  getEditorDimensions, normalizeRotation,
   type EditorElement, type ImageElement, type ThumbnailDocument,
 } from "../editor/model";
 import { createOutlinePaths } from "../editor/outline";
@@ -141,6 +141,7 @@ export default function CanvasEditor({
   const nodes = useRef(new Map<string, Konva.Node>());
   const transformerRef = useRef<Konva.Transformer>(null);
   const selected = documentValue.elements.find((element) => element.id === selectedId);
+  const { width, height } = getEditorDimensions(documentValue.canvasRatio);
 
   useEffect(() => {
     const transformer = transformerRef.current;
@@ -201,14 +202,14 @@ export default function CanvasEditor({
   return (
     <div
       className="canvas-frame"
-      style={{ width: CANVAS_WIDTH * scale, height: CANVAS_HEIGHT * scale }}
+      style={{ width: width * scale, height: height * scale }}
       aria-label="썸네일 편집 캔버스"
     >
       <div className="canvas-scaled" style={{ transform: "scale(" + scale + ")" }}>
         <Stage
           ref={stageRef}
-          width={CANVAS_WIDTH}
-          height={CANVAS_HEIGHT}
+          width={width}
+          height={height}
           onMouseDown={(event) => {
             if (event.target === event.target.getStage() || event.target.name() === "background") {
               onSelect(null);
@@ -225,8 +226,8 @@ export default function CanvasEditor({
               name="background"
               x={0}
               y={0}
-              width={CANVAS_WIDTH}
-              height={CANVAS_HEIGHT}
+              width={width}
+              height={height}
               fill={documentValue.backgroundColor}
             />
             {documentValue.elements.map((element) => {

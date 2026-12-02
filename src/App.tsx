@@ -3,18 +3,21 @@ import type { ChangeEvent, DragEvent } from "react";
 import type Konva from "konva";
 import CanvasEditor from "./components/CanvasEditor";
 import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
+  getCanvasDimensions,
+  getEditorDimensions,
   initialDocument,
   moveLayer,
   placeImage,
   normalizeRotation,
+  type CanvasRatio,
+  type CanvasSize,
   type EditorElement,
   type ImageElement,
   type TextElement,
   type ThumbnailDocument,
 } from "./editor/model";
 import { BACKGROUND_PRESETS, TEXT_PRESETS } from "./editor/palette";
+import { copyPng } from "./editor/pngExport";
 import { loadImageFile, releaseImage, type ImageAsset } from "./editor/imageLoader";
 import { Button, IconButton } from "./ui/Button";
 import { ColorField } from "./ui/ColorField";
@@ -48,6 +51,16 @@ const OUTLINE_OPTIONS: ReadonlyArray<SegmentedOption<ImageElement["outlineStyle"
   { value: "none", label: "테두리 없음", icon: "outline-none" },
   { value: "clean", label: "깔끔한 테두리", icon: "outline-clean" },
   { value: "rough", label: "종이 컷아웃 테두리", icon: "outline-cutout" },
+];
+
+const CANVAS_SIZES: ReadonlyArray<SegmentedOption<CanvasSize>> = [
+  { value: "large", label: "큰 캔버스", icon: "canvas-large" },
+  { value: "small", label: "작은 캔버스", icon: "canvas-small" },
+];
+
+const CANVAS_RATIOS: ReadonlyArray<SegmentedOption<CanvasRatio>> = [
+  { value: "16:9", label: "16:9" },
+  { value: "4:3", label: "4:3" },
 ];
 
 const isTypingTarget = (target: EventTarget | null) => {
@@ -85,9 +98,10 @@ export default function App() {
     backgroundColor: loadSettings().backgroundColor ?? initialDocument.backgroundColor,
   }));
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [scale, setScale] = useState(0.65);
+  const [availableWidth, setAvailableWidth] = useState(832);
   const [notice, setNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [canvasSize, setCanvasSize] = useState<CanvasSize>("large");
+  const [exportAction, setExportAction] = useState<"copy" | "download" | null>(null);
   const [status, setStatus] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -111,6 +125,12 @@ export default function App() {
   const isBottom = selectedIndex === 0;
   const isTop = selectedIndex === documentValue.elements.length - 1;
   const hasElements = documentValue.elements.length > 0;
+  const canvas = getCanvasDimensions(canvasSize, documentValue.canvasRatio);
+  const editorWidth = getEditorDimensions(documentValue.canvasRatio).width;
+  // Keep element coordinates stable when the output size changes.
+  const pixelRatio = canvas.width / editorWidth;
+  const previewWidth = Math.min(canvas.width, availableWidth);
+  const scale = previewWidth / editorWidth;
 
   useEffect(() => {
     const host = canvasAreaRef.current;
@@ -120,7 +140,7 @@ export default function App() {
       const style = getComputedStyle(host);
       const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
       const available = Math.max(150, host.clientWidth - padding);
-      setScale(Math.min(1, available / CANVAS_WIDTH));
+      setAvailableWidth(available);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -190,19 +210,22 @@ export default function App() {
     for (const file of files) {
       try {
         const asset = await loadImageFile(file);
-        const element: EditorElement = {
-          id: crypto.randomUUID(),
-          type: "image",
-          assetId: asset.id,
-          ...placeImage(asset.image.naturalWidth, asset.image.naturalHeight),
-          rotation: 0,
-          outlineStyle: recentOutline.style ?? "none",
-          outlineWidth: recentOutline.width ?? 12,
-          outlineColor: recentOutline.color ?? "#FFFFFF",
-        };
+        const id = crypto.randomUUID();
         assetStoreRef.current.set(asset.id, asset);
-        setDocumentValue((previous) => ({ ...previous, elements: [...previous.elements, element] }));
-        setSelectedId(element.id);
+        setDocumentValue((previous) => ({
+          ...previous,
+          elements: [...previous.elements, {
+            id,
+            type: "image",
+            assetId: asset.id,
+            ...placeImage(asset.image.naturalWidth, asset.image.naturalHeight, previous.canvasRatio),
+            rotation: 0,
+            outlineStyle: recentOutline.style ?? "none",
+            outlineWidth: recentOutline.width ?? 12,
+            outlineColor: recentOutline.color ?? "#FFFFFF",
+          }],
+        }));
+        setSelectedId(id);
         setNotice(null);
       } catch (error) {
         setNotice(getErrorMessage(error));
@@ -261,22 +284,31 @@ export default function App() {
     }));
   };
 
-  const exportPng = async () => {
-    if (busy) return;
-    setBusy(true);
+  const createPng = async () => {
+    const stage = stageRef.current;
+    if (!stage) throw new Error("편집 캔버스를 찾지 못했어요. 페이지를 새로고침해 주세요.");
+    const blob = await renderStageBlob(stage, selectionLayerRef.current, documentValue.elements, {
+      mimeType: "image/png",
+      pixelRatio,
+    });
+    if (!blob || blob.type !== "image/png") {
+      throw new Error("PNG를 만들지 못했어요. 다시 시도해 주세요.");
+    }
+    return blob;
+  };
+
+  const exportPng = async (action: "copy" | "download") => {
+    if (exportAction) return;
+    setExportAction(action);
     setNotice(null);
-    setStatus("PNG 만드는 중…");
-    let saved = false;
+    setStatus("");
     try {
-      const stage = stageRef.current;
-      if (!stage) throw new Error("편집 캔버스를 찾지 못했어요. 페이지를 새로고침해 주세요.");
-      const blob = await renderStageBlob(stage, selectionLayerRef.current, documentValue.elements, {
-        mimeType: "image/png",
-        pixelRatio: 1,
-      });
-      if (!blob || blob.type !== "image/png") {
-        throw new Error("PNG를 만들지 못했어요. 다시 시도해 주세요.");
+      if (action === "copy") {
+        await copyPng(createPng);
+        setStatus("이미지를 복사했어요. 원하는 곳에 붙여넣으세요.");
+        return;
       }
+      const blob = await createPng();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -285,12 +317,11 @@ export default function App() {
       anchor.click();
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-      saved = true;
+      setStatus("PNG 다운로드를 시작했어요.");
     } catch (error) {
       setNotice(getErrorMessage(error));
     } finally {
-      setBusy(false);
-      setStatus(saved ? "PNG 다운로드를 시작했어요." : "");
+      setExportAction(null);
     }
   };
 
@@ -301,15 +332,26 @@ export default function App() {
           <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
           <span className="brand-name">somenail<span className="brand-dot">.</span></span>
         </div>
-        <Button
-          variant="primary"
-          icon="download"
-          onClick={() => void exportPng()}
-          busy={busy}
-          busyLabel="PNG 만드는 중…"
-        >
-          PNG 다운로드
-        </Button>
+        <div className="export-controls">
+          <Button
+            size="sm"
+            onClick={() => void exportPng("copy")}
+            busy={exportAction === "copy"}
+            disabled={exportAction === "download"}
+          >
+            이미지 복사
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            icon="download"
+            onClick={() => void exportPng("download")}
+            busy={exportAction === "download"}
+            disabled={exportAction === "copy"}
+          >
+            PNG 다운로드
+          </Button>
+        </div>
       </header>
 
       <div className="studio">
@@ -317,6 +359,26 @@ export default function App() {
           <section className="panel panel--background" aria-labelledby="panel-bg-title">
             <div className="panel__header">
               <h2 className="panel__title" id="panel-bg-title">배경</h2>
+              <div className="canvas-controls">
+                <SegmentedControl
+                  legend="캔버스 크기"
+                  hideLegend
+                  name="canvas-size"
+                  value={canvasSize}
+                  options={CANVAS_SIZES}
+                  onChange={setCanvasSize}
+                  disabled={exportAction !== null}
+                />
+                <SegmentedControl
+                  legend="캔버스 비율"
+                  hideLegend
+                  name="canvas-ratio"
+                  value={documentValue.canvasRatio}
+                  options={CANVAS_RATIOS}
+                  onChange={(canvasRatio) => setDocumentValue((previous) => ({ ...previous, canvasRatio }))}
+                  disabled={exportAction !== null}
+                />
+              </div>
             </div>
             <ColorField
               id="background-color"
@@ -539,10 +601,10 @@ export default function App() {
           onDrop={onImageDrop}
         >
           <div className="workspace-content" ref={canvasAreaRef}>
-            <div className="canvas-column" style={{ width: Math.round(CANVAS_WIDTH * scale) }}>
+            <div className="canvas-column" style={{ width: previewWidth }}>
               <div className="workspace-bar">
-                <span className="tabular">{CANVAS_WIDTH} × {CANVAS_HEIGHT} px</span>
-                <span className="tabular">보기 {Math.round(scale * 100)}%</span>
+                <span className="tabular">{canvas.width} × {canvas.height} px</span>
+                <span className="tabular">보기 {Math.round(previewWidth / canvas.width * 100)}%</span>
               </div>
               <div className="canvas-paper">
                 <CanvasEditor
@@ -567,12 +629,13 @@ export default function App() {
         </main>
       </div>
 
-      <p className="visually-hidden" role="status">{status}</p>
-
-      {notice && (
-        <div className="notice notice--error notice--toast" role="alert">
-          <p className="notice__body">{notice}</p>
-          <IconButton icon="close" label="알림 닫기" onClick={() => setNotice(null)} />
+      {(notice || status) && (
+        <div className={"notice notice--toast" + (notice ? " notice--error" : "")}>
+          <p className="notice__body" role={notice ? "alert" : "status"}>{notice ?? status}</p>
+          <IconButton icon="close" label="알림 닫기" onClick={() => {
+            setNotice(null);
+            setStatus("");
+          }} />
         </div>
       )}
     </div>

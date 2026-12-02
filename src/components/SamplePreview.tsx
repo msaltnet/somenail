@@ -1,8 +1,9 @@
-import { CANVAS_HEIGHT, CANVAS_WIDTH, type ThumbnailDocument } from "../editor/model";
+import { getEditorDimensions, type ThumbnailDocument } from "../editor/model";
 import { drawsBold, previewFontFamily } from "../editor/fonts";
 
 /** A light, approximate drawing of a sample (no outlines), used for sample slots; saved works use a stored image. */
 export function SamplePreview({ document, images }: { document: ThumbnailDocument; images?: Readonly<Record<string, string>> }) {
+  const { width: CANVAS_WIDTH, height: CANVAS_HEIGHT } = getEditorDimensions(document.canvasRatio);
   return (
     <svg className="slot__art" viewBox={`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`} aria-hidden="true" focusable="false">
       <rect width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill={document.backgroundColor} />

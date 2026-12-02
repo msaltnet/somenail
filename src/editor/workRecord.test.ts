@@ -11,25 +11,25 @@ const image = (over: Partial<ImageElement> = {}): ImageElement => ({
   id: "i1", type: "image", assetId: "a1", x: 10, y: 20, width: 300, height: 200, rotation: 0,
   outlineStyle: "clean", outlineWidth: 12, outlineColor: "#FFFFFF", ...over,
 });
-const doc = (...elements: unknown[]) => ({ backgroundColor: "#111827", elements });
+const doc = (...elements: unknown[]) => ({ backgroundColor: "#111827", canvasRatio: "16:9", elements });
 const ids = (...values: string[]) => new Set(values);
 
 describe("shouldSave", () => {
   it("does not create a work for an empty document", () => {
-    expect(shouldSave({ backgroundColor: "#111827", elements: [] }, null)).toBe(false);
+    expect(shouldSave({ backgroundColor: "#111827", canvasRatio: "16:9", elements: [] }, null)).toBe(false);
   });
   it("creates a work once there is an element", () => {
-    expect(shouldSave({ backgroundColor: "#111827", elements: [text()] }, null)).toBe(true);
+    expect(shouldSave({ backgroundColor: "#111827", canvasRatio: "16:9", elements: [text()] }, null)).toBe(true);
   });
   it("keeps saving an existing work even after every element is removed", () => {
-    expect(shouldSave({ backgroundColor: "#111827", elements: [] }, "abc")).toBe(true);
+    expect(shouldSave({ backgroundColor: "#111827", canvasRatio: "16:9", elements: [] }, "abc")).toBe(true);
   });
 });
 
 describe("imageAssetIds", () => {
   it("lists each referenced asset once", () => {
     const d: ThumbnailDocument = {
-      backgroundColor: "#111827",
+      backgroundColor: "#111827", canvasRatio: "16:9",
       elements: [image({ id: "i1", assetId: "a1" }), image({ id: "i2", assetId: "a1" }), text(), image({ id: "i3", assetId: "a2" })],
     };
     expect(imageAssetIds(d)).toEqual(["a1", "a2"]);

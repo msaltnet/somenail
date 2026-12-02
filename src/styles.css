@@ -4,13 +4,14 @@
 
 /* ---------- Top bar */
 .topbar {
-  height: var(--topbar-height); flex-shrink: 0;
+  min-height: var(--topbar-height); flex-shrink: 0;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
   padding: 0 var(--space-5);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   position: relative; z-index: var(--z-topbar);
 }
+.export-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .brand { display: flex; align-items: center; gap: var(--space-2); }
 
 /* Brand mark: the app icon (public/favicon.svg), shown at 28px. */
@@ -36,6 +37,11 @@
   overflow-y: auto;
 }
 .add-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.panel--background .panel__header { flex-wrap: wrap; justify-content: space-between; }
+.canvas-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.canvas-controls .segmented { --control-height: var(--control-height-sm); }
+.canvas-controls fieldset:disabled { opacity: 0.6; }
+.canvas-controls input:disabled { cursor: default; }
 .panel--selected { gap: var(--space-4); }
 
 /* A row of controls that share one line: the --grow item takes the remaining width. */
@@ -128,7 +134,7 @@
 
 /* ---------- Mobile: canvas first, then what you are editing */
 @media (max-width: 800px) {
-  .topbar { padding: 0 var(--space-4); }
+  .topbar { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
   .studio { display: flex; flex-direction: column; }
   .workspace { order: 1; }
   .sidebar { order: 2; flex: 1; overflow: visible; border-right: 0; border-top: 1px solid var(--color-border); padding: var(--space-5) var(--space-4); }

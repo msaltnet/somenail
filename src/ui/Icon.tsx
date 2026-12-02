@@ -3,6 +3,8 @@ type Part = string | { d: string; fill?: true; transform?: string };
 
 const ICONS = {
   download: ["M12 4v11M7 10.5l5 5 5-5M5 20h14"],
+  "canvas-large": ["M3 6h18v12H3z"],
+  "canvas-small": ["M6 8h12v8H6z"],
   image: ["M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5L20 18M15.5 9.5h.01"],
   text: ["M5 7V5h14v2M12 5v14M9 19h6"],
   trash: ["M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"],

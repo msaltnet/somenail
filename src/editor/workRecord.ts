@@ -97,7 +97,9 @@ export function parseDocument(raw: unknown, availableImageIds: ReadonlySet<strin
     seen.add(element.id);
     elements.push(element);
   }
-  return { backgroundColor, elements };
+  // Works saved before ratios existed were all 16:9.
+  const canvasRatio = raw.canvasRatio === "4:3" ? "4:3" : "16:9";
+  return { backgroundColor, canvasRatio, elements };
 }
 
 /** How many stored elements were left out when the document was parsed (bad data or a missing image). */

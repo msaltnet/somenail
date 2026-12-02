@@ -55,6 +55,7 @@ export const SAMPLE_WORKS: readonly SampleWork[] = [
     name: "굵은 제목",
     document: {
       backgroundColor: "#111827",
+      canvasRatio: "16:9",
       elements: [
         title("vlog-title", "오늘의 브이로그", { y: 210, fontSize: 132, color: "#F2E27A", fontFamily: font("검은고딕"), bold: false }),
         title("vlog-sub", "일상 기록 #12", { y: 400, fontSize: 64, color: "#FFFFFF", bold: false }),
@@ -66,6 +67,7 @@ export const SAMPLE_WORKS: readonly SampleWork[] = [
     name: "손글씨 스티커",
     document: {
       backgroundColor: "#4069DB",
+      canvasRatio: "16:9",
       elements: [
         title("note-title", "오늘은 같이\n산책 갈까?", {
           x: 70, y: 190, width: 640, fontSize: 110, color: "#F2E27A",
@@ -83,6 +85,7 @@ export const SAMPLE_WORKS: readonly SampleWork[] = [
     name: "명조 후기",
     document: {
       backgroundColor: "#234B45",
+      canvasRatio: "16:9",
       elements: [
         title("review-title", "한 달 홈트\n솔직 후기", {
           x: 70, y: 170, width: 560, fontSize: 96, color: "#F5EDE3", fontFamily: font("본명조"),

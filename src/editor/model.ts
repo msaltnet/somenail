@@ -1,8 +1,28 @@
-export const CANVAS_WIDTH = 1280;
-export const CANVAS_HEIGHT = 720;
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 import type { OutlineStyle } from "./outline";
+
+export type CanvasSize = "large" | "small";
+export type CanvasRatio = "16:9" | "4:3";
+
+const EDITOR_WIDTH = 1280;
+const CANVAS_WIDTHS = {
+  "16:9": { large: EDITOR_WIDTH, small: 640 },
+  "4:3": { large: 1024, small: 640 },
+} as const;
+
+export function getCanvasDimensions(size: CanvasSize, ratio: CanvasRatio) {
+  return dimensionsForWidth(CANVAS_WIDTHS[ratio][size], ratio);
+}
+
+export function getEditorDimensions(ratio: CanvasRatio) {
+  return dimensionsForWidth(EDITOR_WIDTH, ratio);
+}
+
+function dimensionsForWidth(width: number, ratio: CanvasRatio) {
+  const height = ratio === "16:9" ? width / 16 * 9 : width / 4 * 3;
+  return { width, height };
+}
 
 export type Align = "left" | "center" | "right";
 
@@ -45,27 +65,31 @@ export type EditorElement = ImageElement | TextElement;
 
 export type ThumbnailDocument = {
   backgroundColor: string;
+  canvasRatio: CanvasRatio;
   elements: EditorElement[];
 };
 
 export const initialDocument: ThumbnailDocument = {
   backgroundColor: "#111827",
+  canvasRatio: "16:9",
   elements: [],
 };
 
 export function placeImage(
   imageWidth: number,
   imageHeight: number,
+  canvasRatio: CanvasRatio = initialDocument.canvasRatio,
 ): Pick<ImageElement, "x" | "y" | "width" | "height"> {
   if (!(imageWidth > 0 && imageHeight > 0)) {
     throw new Error("이미지 크기를 확인할 수 없습니다.");
   }
-  const ratio = Math.min(1, 640 / imageWidth, 570 / imageHeight);
+  const canvas = getEditorDimensions(canvasRatio);
+  const ratio = Math.min(1, canvas.width / 2 / imageWidth, (canvas.height - 150) / imageHeight);
   const width = Math.round(imageWidth * ratio);
   const height = Math.round(imageHeight * ratio);
   return {
-    x: Math.round((CANVAS_WIDTH - width) / 2),
-    y: Math.round((CANVAS_HEIGHT - height) / 2),
+    x: Math.round((canvas.width - width) / 2),
+    y: Math.round((canvas.height - height) / 2),
     width,
     height,
   };

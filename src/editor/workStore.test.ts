@@ -6,7 +6,7 @@ import { openWorkStore } from "./workStore";
 const work = (id: string, updatedAt: number, preview?: Blob): StoredWork => ({
   id,
   updatedAt,
-  document: { backgroundColor: "#111827", elements: [] },
+  document: { backgroundColor: "#111827", canvasRatio: "16:9", elements: [] },
   preview,
 });
 const blob = (content: string, type = "image/png") => new Blob([content], { type });
@@ -21,7 +21,7 @@ describe("work store", () => {
     const store = await open();
     await store.put(work("w1", 10, blob("pv", "image/jpeg")), new Map([["a1", blob("12345")]]));
     const saved = await store.get("w1");
-    expect(saved?.work).toMatchObject({ id: "w1", updatedAt: 10, document: { backgroundColor: "#111827", elements: [] } });
+    expect(saved?.work).toMatchObject({ id: "w1", updatedAt: 10, document: { backgroundColor: "#111827", canvasRatio: "16:9", elements: [] } });
     expect(saved?.work.preview?.type).toBe("image/jpeg");
     expect(saved?.images.get("a1")?.size).toBe(5);
     expect(saved?.images.get("a1")?.type).toBe("image/png");

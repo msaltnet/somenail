@@ -4,7 +4,7 @@ import { MAX_SAVED_WORKS, SLOT_COUNT, buildSlots, type SampleWork, type SavedSum
 const samples: SampleWork[] = ["a", "b", "c"].map((id) => ({
   id,
   name: id,
-  document: { backgroundColor: "#111827", elements: [] },
+  document: { backgroundColor: "#111827", canvasRatio: "16:9", elements: [] },
 }));
 const saved = (count: number): SavedSummary[] =>
   Array.from({ length: count }, (_, i) => ({ id: `w${i}`, updatedAt: 1000 - i }));
