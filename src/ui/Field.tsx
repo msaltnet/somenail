@@ -53,6 +53,7 @@ type SegmentedProps<T extends string> = {
   value: T;
   options: ReadonlyArray<SegmentedOption<T>>;
   onChange: (value: T) => void;
+  disabled?: boolean;
   className?: string;
 };
 
@@ -67,11 +68,12 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
+  disabled,
   className,
 }: SegmentedProps<T>) {
   const iconOnly = options.every((option) => option.icon);
   return (
-    <fieldset className={["field", className ?? ""].filter(Boolean).join(" ")}>
+    <fieldset className={["field", className ?? ""].filter(Boolean).join(" ")} disabled={disabled}>
       <legend className={hideLegend ? "visually-hidden" : "field__label"}>{legend}</legend>
       <div className={"segmented" + (iconOnly ? " segmented--icons" : "")}>
         {options.map((option) => (

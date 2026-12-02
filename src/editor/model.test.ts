@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { moveLayer, placeImage, normalizeRotation, type EditorElement } from "./model";
+import { getCanvasDimensions, moveLayer, placeImage, normalizeRotation, type EditorElement } from "./model";
 
 const element = (id: string): EditorElement => ({
   id, type: "text", text: id, x: 0, y: 0, width: 100,
   fontSize: 20, bold: false, align: "left", color: "#000000",
   fontFamily: "sans-serif",
+});
+
+describe("canvas dimensions", () => {
+  it.each([
+    ["large", "16:9", 1280, 720],
+    ["large", "4:3", 1024, 768],
+    ["small", "16:9", 640, 360],
+    ["small", "4:3", 640, 480],
+  ] as const)("resolves the %s %s canvas", (size, ratio, width, height) => {
+    expect(getCanvasDimensions(size, ratio)).toEqual({ width, height });
+  });
 });
 
 describe("image placement", () => {
@@ -13,6 +24,9 @@ describe("image placement", () => {
   });
   it("keeps smaller images at their natural size", () => {
     expect(placeImage(100, 100)).toEqual({ x: 590, y: 310, width: 100, height: 100 });
+  });
+  it("centers images within the selected aspect ratio", () => {
+    expect(placeImage(100, 100, "4:3")).toEqual({ x: 590, y: 430, width: 100, height: 100 });
   });
   it("rejects invalid dimensions", () => {
     expect(() => placeImage(0, 500)).toThrow();
