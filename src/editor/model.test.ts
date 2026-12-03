@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCanvasDimensions, moveLayer, placeImage, normalizeRotation, type EditorElement } from "./model";
+import { getCanvasDimensions, getCropGuide, moveLayer, placeImage, normalizeRotation, type EditorElement } from "./model";
 
 const element = (id: string): EditorElement => ({
   id, type: "text", text: id, x: 0, y: 0, width: 100,
@@ -53,5 +53,15 @@ describe("image rotation normalization", () => {
     expect(normalizeRotation(-270)).toBe(90);
     expect(normalizeRotation(540)).toBe(-180);
     expect(normalizeRotation(Number.NaN)).toBe(0);
+  });
+});
+
+describe("crop guide", () => {
+  it("shows the 16:9 area centered in a 4:3 canvas", () => {
+    expect(getCropGuide("4:3")).toEqual({ other: "16:9", x: 0, y: 120, width: 1280, height: 720 });
+  });
+
+  it("shows the 4:3 area centered in a 16:9 canvas", () => {
+    expect(getCropGuide("16:9")).toEqual({ other: "4:3", x: 160, y: 0, width: 960, height: 720 });
   });
 });

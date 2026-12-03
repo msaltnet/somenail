@@ -19,6 +19,20 @@ export function getEditorDimensions(ratio: CanvasRatio) {
   return dimensionsForWidth(EDITOR_WIDTH, ratio);
 }
 
+/**
+ * The area that survives when the work is center-cropped to the other ratio (a 4:3 work shown as 16:9,
+ * or the reverse), in editor coordinates. `other` is that ratio; the rest of the canvas is cut off.
+ */
+export function getCropGuide(ratio: CanvasRatio): { other: CanvasRatio; x: number; y: number; width: number; height: number } {
+  const canvas = getEditorDimensions(ratio);
+  if (ratio === "4:3") {
+    const height = canvas.width / 16 * 9;
+    return { other: "16:9", x: 0, y: (canvas.height - height) / 2, width: canvas.width, height };
+  }
+  const width = canvas.height / 3 * 4;
+  return { other: "4:3", x: (canvas.width - width) / 2, y: 0, width, height: canvas.height };
+}
+
 function dimensionsForWidth(width: number, ratio: CanvasRatio) {
   const height = ratio === "16:9" ? width / 16 * 9 : width / 4 * 3;
   return { width, height };

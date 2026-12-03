@@ -98,6 +98,7 @@ export default function App() {
     backgroundColor: loadSettings().backgroundColor ?? initialDocument.backgroundColor,
   }));
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showCropGuide, setShowCropGuide] = useState(true);
   const [availableWidth, setAvailableWidth] = useState(832);
   const [notice, setNotice] = useState<string | null>(null);
   const [canvasSize, setCanvasSize] = useState<CanvasSize>("large");
@@ -604,6 +605,14 @@ export default function App() {
             <div className="canvas-column" style={{ width: previewWidth }}>
               <div className="workspace-bar">
                 <span className="tabular">{canvas.width} × {canvas.height} px</span>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm btn--toggle"
+                  aria-pressed={showCropGuide}
+                  onClick={() => setShowCropGuide((value) => !value)}
+                >
+                  {documentValue.canvasRatio === "4:3" ? "16:9" : "4:3"} 크롭 가이드
+                </button>
                 <span className="tabular">보기 {Math.round(previewWidth / canvas.width * 100)}%</span>
               </div>
               <div className="canvas-paper">
@@ -614,6 +623,7 @@ export default function App() {
                   scale={scale}
                   stageRef={stageRef}
                   selectionLayerRef={selectionLayerRef}
+                  showCropGuide={showCropGuide}
                   onSelect={setSelectedId}
                   onChange={updateElement}
                 />
