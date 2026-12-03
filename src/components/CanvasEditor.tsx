@@ -5,7 +5,7 @@ import {
 } from "react-konva";
 import type Konva from "konva";
 import {
-  getEditorDimensions, normalizeRotation,
+  getCropGuide, getEditorDimensions, normalizeRotation,
   type EditorElement, type ImageElement, type ThumbnailDocument,
 } from "../editor/model";
 import { createOutlinePaths } from "../editor/outline";
@@ -20,6 +20,7 @@ type Props = {
   scale: number;
   stageRef: RefObject<Konva.Stage | null>;
   selectionLayerRef: RefObject<Konva.Layer | null>;
+  showCropGuide: boolean;
   onSelect: (id: string | null) => void;
   onChange: (id: string, patch: Partial<EditorElement>) => void;
 };
@@ -135,6 +136,7 @@ export default function CanvasEditor({
   scale,
   stageRef,
   selectionLayerRef,
+  showCropGuide,
   onSelect,
   onChange,
 }: Props) {
@@ -142,6 +144,7 @@ export default function CanvasEditor({
   const transformerRef = useRef<Konva.Transformer>(null);
   const selected = documentValue.elements.find((element) => element.id === selectedId);
   const { width, height } = getEditorDimensions(documentValue.canvasRatio);
+  const guide = getCropGuide(documentValue.canvasRatio);
 
   useEffect(() => {
     const transformer = transformerRef.current;
@@ -275,6 +278,31 @@ export default function CanvasEditor({
             })}
           </Layer>
           <Layer ref={selectionLayerRef}>
+            {/* Crop guide: dims the strips that a center crop to the other ratio would cut off. Editor-only. */}
+            <Group listening={false} visible={showCropGuide}>
+              {guide.y > 0 && (
+                <>
+                  <Rect x={0} y={0} width={width} height={guide.y} fill="rgba(0,0,0,0.35)" />
+                  <Rect x={0} y={guide.y + guide.height} width={width} height={height - guide.y - guide.height} fill="rgba(0,0,0,0.35)" />
+                </>
+              )}
+              {guide.x > 0 && (
+                <>
+                  <Rect x={0} y={0} width={guide.x} height={height} fill="rgba(0,0,0,0.35)" />
+                  <Rect x={guide.x + guide.width} y={0} width={width - guide.x - guide.width} height={height} fill="rgba(0,0,0,0.35)" />
+                </>
+              )}
+              <Rect
+                x={guide.x} y={guide.y} width={guide.width} height={guide.height}
+                stroke="#FFFFFF" strokeWidth={2 / scale} dash={[10 / scale, 8 / scale]}
+                shadowColor="rgba(0,0,0,0.6)" shadowBlur={2 / scale}
+              />
+              <Text
+                x={guide.x + 10 / scale} y={guide.y + 8 / scale}
+                text={`${guide.other} 크롭 영역`} fontSize={14 / scale} fill="#FFFFFF"
+                shadowColor="rgba(0,0,0,0.7)" shadowBlur={2 / scale}
+              />
+            </Group>
             <Transformer
               ref={transformerRef}
               rotateEnabled={selected?.type === "image"}

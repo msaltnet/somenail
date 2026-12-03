@@ -52,26 +52,26 @@ const cutout = (
 export const SAMPLE_WORKS: readonly SampleWork[] = [
   {
     id: "sample-vlog",
-    name: "굵은 제목",
+    name: "꿀팁 폭로",
     document: {
       backgroundColor: "#111827",
       canvasRatio: "16:9",
       elements: [
-        title("vlog-title", "오늘의 브이로그", { y: 210, fontSize: 132, color: "#F2E27A", fontFamily: font("검은고딕"), bold: false }),
-        title("vlog-sub", "일상 기록 #12", { y: 400, fontSize: 64, color: "#FFFFFF", bold: false }),
+        title("vlog-title", "아직도 이렇게\n사세요?", { y: 110, fontSize: 150, color: "#F2E27A", fontFamily: font("검은고딕"), bold: false }),
+        title("vlog-sub", "3분 컷 꿀팁 대방출", { y: 500, fontSize: 68, color: "#EF9BA3", fontFamily: font("도현"), bold: false }),
       ],
     },
   },
   {
     id: "sample-note",
-    name: "손글씨 스티커",
+    name: "강아지 스티커",
     document: {
-      backgroundColor: "#4069DB",
+      backgroundColor: "#5B3F80",
       canvasRatio: "16:9",
       elements: [
-        title("note-title", "오늘은 같이\n산책 갈까?", {
+        title("note-title", "산책 안 가면\n발목 뭅니다", {
           x: 70, y: 190, width: 640, fontSize: 110, color: "#F2E27A",
-          fontFamily: font("나눔손글씨 붓"), bold: false,
+          fontFamily: font("독도"), bold: false,
         }),
         cutout("note-photo", "note-photo-asset", {
           x: 680, y: 80, width: 560, height: 559, outlineStyle: "rough", outlineWidth: 12,
@@ -82,16 +82,16 @@ export const SAMPLE_WORKS: readonly SampleWork[] = [
   },
   {
     id: "sample-review",
-    name: "명조 후기",
+    name: "홈트 후기",
     document: {
       backgroundColor: "#234B45",
       canvasRatio: "16:9",
       elements: [
-        title("review-title", "한 달 홈트\n솔직 후기", {
-          x: 70, y: 170, width: 560, fontSize: 96, color: "#F5EDE3", fontFamily: font("본명조"),
+        title("review-title", "한 달 했더니\n거울이 놀람", {
+          x: 70, y: 150, width: 560, fontSize: 92, color: "#F2E27A", fontFamily: font("도현"), bold: false,
         }),
-        title("review-sub", "장점과 아쉬운 점", {
-          x: 70, y: 480, width: 560, fontSize: 52, color: "#A7D9B4", fontFamily: font("본명조"), bold: false,
+        title("review-sub", "홈트 솔직 후기\n(광고 아님)", {
+          x: 70, y: 450, width: 560, fontSize: 48, color: "#A7D9B4", fontFamily: font("도현"), bold: false,
         }),
         cutout("review-photo", "review-photo-asset", { x: 560, y: 0, width: 720, height: 720 }),
       ],

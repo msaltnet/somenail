@@ -1,17 +1,19 @@
 /** Ten curated colors for each editing context.
+ * Backgrounds are chosen to contrast with the text presets (dark tones for light text, soft tints for charcoal text);
+ * none duplicates a text preset value.
  * Text accent colors are approximations sampled from the supplied thumbnail references.
  */
 export const BACKGROUND_PRESETS = [
-  { name: "차콜", value: "#111827" },
-  { name: "블랙", value: "#000000" },
-  { name: "화이트", value: "#FFFFFF" },
-  { name: "크림", value: "#F5EDE3" },
-  { name: "피치", value: "#E99C81" },
+  { name: "네이비", value: "#111827" },
+  { name: "슬레이트", value: "#374151" },
+  { name: "잉크블루", value: "#1E3A5F" },
   { name: "코발트", value: "#4069DB" },
   { name: "포레스트", value: "#234B45" },
   { name: "플럼", value: "#5B3F80" },
-  { name: "머스터드", value: "#F0CC5C" },
-  { name: "코랄", value: "#D9534F" },
+  { name: "와인", value: "#5A1F2E" },
+  { name: "에스프레소", value: "#2B1D17" },
+  { name: "블러시", value: "#F6D5D8" },
+  { name: "버터", value: "#FBE9A6" },
 ] as const;
 
 export const TEXT_PRESETS = [
